@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Оборудование — Forest Inventory{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><div class="eyebrow">КАТАЛОГ</div><h1>Оборудование</h1>
+    <p>Добавляйте и обновляйте сведения о технике.</p></div>
+    <button class="button primary" type="button" onclick="openAddModal()">＋ Добавить оборудование</button>
+</div>
+
+<section class="panel">
+    <div class="toolbar">
+        <div><h2>Список оборудования</h2><p>Всего записей: {{ items|length }}</p></div>
+        <input id="equipmentSearch" class="search-input" type="search" placeholder="Поиск по названию или номеру...">
+    </div>
+    <div class="table-wrap">
+        <table id="equipmentTable">
+            <thead><tr><th>ОБОРУДОВАНИЕ</th><th>КАТЕГОРИЯ</th><th>ПРОИЗВОДИТЕЛЬ</th><th>ИНВ. НОМЕР</th><th>СТАТУС</th><th>ДЕЙСТВИЯ</th></tr></thead>
+            <tbody>
+            {% for item in items %}
+                <tr>
+                    <td><strong>{{ item.name }}</strong><small class="mobile-sub">{{ item.date_added }}</small></td>
+                    <td>{{ item.category }}</td><td>{{ item.manufacturer }}</td>
+                    <td><span class="inventory-code">{{ item.inventory_number }}</span></td>
+                    <td><span class="status status-{{ 'working' if item.status == 'Исправен' else ('repair' if item.status == 'На ремонте' else 'written') }}">{{ item.status }}</span></td>
+                    <td class="actions">
+                        <button class="icon-button" title="Редактировать" onclick='openEditModal({{ item|tojson }})'>✎</button>
+                        <form method="POST" action="{{ url_for('delete_equipment', item_id=item.id) }}" onsubmit="return confirm('Удалить эту запись?')">
+                            <button class="icon-button danger" title="Удалить" type="submit">×</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="empty-state">Оборудование пока не добавлено.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="modal-backdrop" id="equipmentModal">
+    <div class="modal">
+        <div class="modal-header"><div><div class="eyebrow">КАРТОЧКА УСТРОЙСТВА</div><h2 id="modalTitle">Добавить оборудование</h2></div>
+            <button class="close-button" type="button" onclick="closeModal()">×</button></div>
+        <form id="equipmentForm" method="POST" action="{{ url_for('add_equipment') }}">
+            <div class="form-grid">
+                <label>Название устройства<input name="name" required placeholder="Например, Dell OptiPlex"></label>
+                <label>Категория<select name="category" required>
+                    <option value="">Выберите категорию</option><option>Компьютер</option><option>Ноутбук</option><option>Монитор</option><option>Клавиатура</option><option>Мышь</option><option>Принтер</option><option>Другое</option>
+                </select></label>
+                <label>Производитель<input name="manufacturer" required placeholder="Например, Dell"></label>
+                <label>Инвентарный номер<input name="inventory_number" required placeholder="Например, PC-006"></label>
+                <label class="full-width">Статус<select name="status" required>
+                    <option>Исправен</option><option>На ремонте</option><option>Списан</option>
+                </select></label>
+            </div>
+            <div class="modal-actions"><button class="button secondary" type="button" onclick="closeModal()">Отмена</button>
+                <button class="button primary" type="submit">Сохранить</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

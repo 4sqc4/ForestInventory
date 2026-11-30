@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Управление — Forest Inventory{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><div class="eyebrow">СИСТЕМА</div><h1>Управление</h1>
+    <p>Основная информация о приложении и хранилище данных.</p></div>
+</div>
+<div class="management-grid">
+    <section class="panel info-panel">
+        <div class="large-icon">🌲</div><h2>Forest Inventory</h2>
+        <p>Локальная система учёта компьютерного оборудования. Приложение создано на Python с использованием Flask и SQLite.</p>
+        <span class="status status-working">Система готова к работе</span>
+    </section>
+    <section class="panel">
+        <h2>Информация о базе данных</h2>
+        <div class="info-line"><span>Тип базы данных</span><strong>SQLite</strong></div>
+        <div class="info-line"><span>Файл базы данных</span><strong>database.db</strong></div>
+        <div class="info-line"><span>Таблица</span><strong>equipment</strong></div>
+        <div class="info-line"><span>Количество записей</span><strong>{{ total }}</strong></div>
+    </section>
+    <section class="panel wide-panel">
+        <h2>Используемые технологии</h2>
+        <div class="technology-list">
+            <div><strong>Python</strong><small>Язык серверной разработки</small></div>
+            <div><strong>Flask</strong><small>Обработка маршрутов и запросов</small></div>
+            <div><strong>SQLite</strong><small>Хранение информации</small></div>
+            <div><strong>HTML / CSS</strong><small>Структура и оформление страниц</small></div>
+        </div>
+    </section>
+</div>
+{% endblock %}

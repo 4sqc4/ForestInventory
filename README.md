@@ -1,0 +1,105 @@
+# Forest Inventory
+
+Учебное веб-приложение для учёта компьютерного оборудования. Приложение написано на Python (Flask), использует SQLite и HTML/CSS/JavaScript.
+
+## Возможности
+
+- просмотр списка оборудования;
+- добавление, редактирование и удаление записей;
+- главная панель со статистикой;
+- страница с технической информацией.
+
+## Требования
+
+Для локального запуска: Python 3.10+.
+
+Для контейнерного запуска: Docker Engine и Docker Compose plugin.
+
+## Локальный запуск (Windows)
+
+Откройте PowerShell в папке проекта и выполните:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python app.py
+```
+
+Откройте http://127.0.0.1:5000.
+
+В Linux/macOS активация окружения:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+## Запуск через Docker Compose
+
+1. При необходимости скопируйте `.env.example` в `.env` и задайте собственный длинный случайный `SECRET_KEY`. Файл `.env` не нужно загружать на GitHub.
+2. Соберите образ и запустите контейнер:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Откройте в браузере `http://АДРЕС_СЕРВЕРА:5000`.
+
+Проверить состояние:
+
+```bash
+docker compose ps
+docker compose logs -f
+```
+
+Остановить приложение:
+
+```bash
+docker compose down
+```
+
+Данные SQLite сохраняются в Docker volume `forest_inventory_data`, поэтому обычное пересоздание контейнера их не удаляет. **Не используйте `docker compose down -v`, если хотите сохранить базу данных.**
+
+## Загрузка на GitHub
+
+1. Создайте на GitHub новый публичный репозиторий с именем `ForestInventory`.
+2. Не добавляйте при создании README, `.gitignore` или лицензию — они уже есть в проекте.
+3. Загрузите содержимое этой папки в репозиторий (Add file → Upload files) или выполните команды из раздела ниже.
+
+### Загрузка через Git
+
+```bash
+git init
+git add .
+git commit -m "Initial commit: Forest Inventory"
+git branch -M main
+git remote add origin https://github.com/ВАШ_ЛОГИН/ForestInventory.git
+git push -u origin main
+```
+
+Замените `ВАШ_ЛОГИН` на свой логин GitHub. Если Git сообщает, что `origin` уже существует, используйте `git remote set-url origin https://github.com/ВАШ_ЛОГИН/ForestInventory.git`.
+
+## Структура проекта
+
+```text
+ForestInventory/
+├── app.py
+├── requirements.txt
+├── Dockerfile
+├── compose.yaml
+├── .dockerignore
+├── .gitignore
+├── .env.example
+├── README.md
+├── templates/
+└── static/
+```
+
+## Примечания
+
+- При первом запуске создаётся таблица `equipment` и добавляются демонстрационные записи, если таблица пуста.
+- В Docker база хранится по пути `/data/database.db` в постоянном Docker volume.
+- Для учебного проекта приложение публикует порт `5000`. В реальной публичной эксплуатации рекомендуется дополнительно настроить HTTPS и ограничить доступ к сервису.

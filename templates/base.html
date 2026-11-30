@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Forest Inventory{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-icon">🌲</span>
+            <span>Forest<span class="brand-light">Inventory</span></span>
+        </a>
+        <div class="sidebar-caption">МЕНЮ</div>
+        <nav>
+            <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">
+                <span>▦</span> Главная
+            </a>
+            <a href="{{ url_for('equipment') }}" class="{% if request.endpoint == 'equipment' %}active{% endif %}">
+                <span>▣</span> Оборудование
+            </a>
+            <a href="{{ url_for('management') }}" class="{% if request.endpoint == 'management' %}active{% endif %}">
+                <span>⚙</span> Управление
+            </a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="forest-dot"></div>
+            <div><strong>Forest Inventory</strong><small>Локальная система учёта</small></div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">СИСТЕМА УЧЁТА ОБОРУДОВАНИЯ</div>
+                <div class="topbar-title">Рабочее пространство</div>
+            </div>
+            <div class="user-chip"><span class="online-dot"></span> Локальный режим</div>
+        </header>
+
+        <section class="page-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </section>
+        <footer>Forest Inventory <span>·</span> Учёт компьютерного оборудования</footer>
+    </main>
+</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

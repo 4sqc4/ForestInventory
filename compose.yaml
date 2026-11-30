@@ -1,0 +1,16 @@
+services:
+  forest-inventory:
+    build: .
+    container_name: forest-inventory
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-this-secret-before-deployment}
+      DATABASE_PATH: /data/database.db
+      PORT: "5000"
+    volumes:
+      - forest_inventory_data:/data
+
+volumes:
+  forest_inventory_data:
