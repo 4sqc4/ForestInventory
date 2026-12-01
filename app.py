@@ -1,11 +1,12 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 import os
+import secrets
 import sqlite3
 from pathlib import Path
 from datetime import date
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-this-secret-key")
+app.secret_key = os.environ.get("SECRET_KEY", secrets.token_hex(32))
 
 # В Docker база хранится в /data/database.db (постоянный volume).
 # При обычном локальном запуске — рядом с app.py.
@@ -26,6 +27,8 @@ def get_db_connection():
 def init_db():
     """Создаёт таблицу оборудования при первом запуске."""
     connection = get_db_connection()
+    connection.execute("BEGIN IMMEDIATE")
+    existing = connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'equipment'").fetchone()
     connection.execute("""
         CREATE TABLE IF NOT EXISTS equipment (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,12 +41,8 @@ def init_db():
         )
     """)
 
-    # Добавляем демонстрационные записи только в пустую таблицу.
-    count = connection.execute(
-        "SELECT COUNT(*) FROM equipment"
-    ).fetchone()[0]
-
-    if count == 0:
+    # Демонстрационные записи только при создании таблицы.
+    if existing is None:
         demo_equipment = [
             ("Рабочая станция", "Компьютер", "Dell", "PC-001", "Исправен", "2026-11-20"),
             ("VivoBook 15", "Ноутбук", "ASUS", "NB-002", "Исправен", "2026-11-21"),
@@ -137,6 +136,10 @@ def add_equipment():
         flash("Заполните все поля формы.", "error")
         return redirect(url_for("equipment"))
 
+    if category not in {"Компьютер", "Ноутбук", "Монитор", "Клавиатура", "Мышь", "Принтер", "Другое"} or status not in {"Исправен", "На ремонте", "Списан"}:
+        flash("Недопустимая категория или статус.", "error")
+        return redirect(url_for("equipment"))
+
     connection = get_db_connection()
     try:
         connection.execute("""
@@ -167,16 +170,20 @@ def update_equipment(item_id):
         flash("Заполните все поля формы.", "error")
         return redirect(url_for("equipment"))
 
+    if category not in {"Компьютер", "Ноутбук", "Монитор", "Клавиатура", "Мышь", "Принтер", "Другое"} or status not in {"Исправен", "На ремонте", "Списан"}:
+        flash("Недопустимая категория или статус.", "error")
+        return redirect(url_for("equipment"))
+
     connection = get_db_connection()
     try:
-        connection.execute("""
+        cursor = connection.execute("""
             UPDATE equipment
             SET name = ?, category = ?, manufacturer = ?,
                 inventory_number = ?, status = ?
             WHERE id = ?
         """, (name, category, manufacturer, inventory_number, status, item_id))
         connection.commit()
-        flash("Данные оборудования обновлены.", "success")
+        flash("Данные оборудования обновлены." if cursor.rowcount else "Запись не найдена.", "success" if cursor.rowcount else "error")
     except sqlite3.IntegrityError:
         flash("Такой инвентарный номер уже используется.", "error")
     finally:
@@ -189,10 +196,10 @@ def update_equipment(item_id):
 def delete_equipment(item_id):
     """Удаляет запись по её ID."""
     connection = get_db_connection()
-    connection.execute("DELETE FROM equipment WHERE id = ?", (item_id,))
+    cursor = connection.execute("DELETE FROM equipment WHERE id = ?", (item_id,))
     connection.commit()
     connection.close()
-    flash("Запись удалена.", "success")
+    flash("Запись удалена." if cursor.rowcount else "Запись не найдена.", "success" if cursor.rowcount else "error")
     return redirect(url_for("equipment"))
 
 
@@ -219,4 +226,4 @@ init_db()
 
 if __name__ == "__main__":
     # Для локальной разработки. В Docker используется Gunicorn.
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")), debug=False)
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", "5000")), debug=False)
