@@ -38,12 +38,15 @@ def init_db():
         )
     """)
 
-    # Добавляем демонстрационные записи только в пустую таблицу.
+    connection.execute("CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY)")
+    connection.execute("BEGIN IMMEDIATE")
+    # Заполняем демонстрационные данные только при первой инициализации.
     count = connection.execute(
         "SELECT COUNT(*) FROM equipment"
     ).fetchone()[0]
 
-    if count == 0:
+    initialized = connection.execute("SELECT 1 FROM app_metadata WHERE key = ?", ("initialized",)).fetchone()
+    if count == 0 and not initialized:
         demo_equipment = [
             ("Рабочая станция", "Компьютер", "Dell", "PC-001", "Исправен", "2026-11-20"),
             ("VivoBook 15", "Ноутбук", "ASUS", "NB-002", "Исправен", "2026-11-21"),
@@ -57,6 +60,7 @@ def init_db():
             VALUES (?, ?, ?, ?, ?, ?)
         """, demo_equipment)
 
+    connection.execute("INSERT OR IGNORE INTO app_metadata (key) VALUES (?)", ("initialized",))
     connection.commit()
     connection.close()
 
@@ -137,6 +141,10 @@ def add_equipment():
         flash("Заполните все поля формы.", "error")
         return redirect(url_for("equipment"))
 
+    if status not in {"Исправен", "На ремонте", "Списан"}:
+        flash("Недопустимый статус оборудования.", "error")
+        return redirect(url_for("equipment"))
+
     connection = get_db_connection()
     try:
         connection.execute("""
@@ -165,6 +173,10 @@ def update_equipment(item_id):
 
     if not all([name, category, manufacturer, inventory_number, status]):
         flash("Заполните все поля формы.", "error")
+        return redirect(url_for("equipment"))
+
+    if status not in {"Исправен", "На ремонте", "Списан"}:
+        flash("Недопустимый статус оборудования.", "error")
         return redirect(url_for("equipment"))
 
     connection = get_db_connection()
