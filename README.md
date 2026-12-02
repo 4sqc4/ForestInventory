@@ -103,3 +103,25 @@ ForestInventory/
 - При первом запуске создаётся таблица `equipment` и добавляются демонстрационные записи, только при создании таблицы.
 - В Docker база хранится по пути `/data/database.db` в постоянном Docker volume.
 - Для учебного проекта приложение публикует порт `5000`. Приложение не имеет авторизации: используйте только доверенную учебную сеть. Для публичной эксплуатации необходимы авторизация, HTTPS и защита от CSRF.
+
+## Исправление ошибки Invalid requirement при сборке Docker
+
+Если при `docker compose up -d --build` установка зависимостей завершается ошибкой `Invalid requirement`, проверьте `requirements.txt`: в старой версии вместо переносов строк могли быть записаны буквальные символы `\n`.
+
+В консоли Debian, находясь в каталоге проекта (например, `/opt/ForestInventory`), выполните:
+
+```bash
+printf 'Flask>=3.0,<4.0\ngunicorn>=22.0,<24.0\n' > requirements.txt
+cat requirements.txt
+docker compose up -d --build
+docker compose ps
+ip -4 addr show eth0
+```
+
+Файл должен содержать две отдельные строки. После успешного запуска откройте `http://IP_КОНТЕЙНЕРА:5000`. Если возникнет другая ошибка, проверьте `docker compose logs --tail=50`. Переустанавливать Docker или пересоздавать CT не требуется.
+
+Для нового развёртывания рекомендуется проверенная на Windows ветка `fix/deployment-audit`, где формат зависимостей уже исправлен:
+
+```bash
+git clone -b fix/deployment-audit https://github.com/4sqc4/ForestInventory.git
+```
